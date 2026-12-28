@@ -30,10 +30,12 @@ button:focus-visible,.choice:focus-visible{outline:2px solid white;outline-offse
 .choices{display:grid;gap:12px}
 .choice{width:100%;text-align:left;border:1px solid rgba(217,141,167,.32);background:rgba(255,255,255,.045);color:var(--soft);padding:17px 18px;border-radius:16px;line-height:1.55;box-shadow:none}
 .choice:hover{background:rgba(217,141,167,.13);border-color:var(--rose)}
-.choice.selected{background:rgba(217,141,167,.22);border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,183,141,.35)}
+.choice.selected{background:rgba(217,141,167,.22);border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,183,141,.45)}
 .choice b{color:var(--gold);margin-right:8px}
 .note-card{padding:clamp(24px,5vw,42px);margin-top:20px;border-color:rgba(216,183,141,.5);animation:appear .65s ease}
 .note-card p{font-size:clamp(17px,4vw,21px);white-space:pre-wrap}
+.nav-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.ghost-btn{background:rgba(255,255,255,.08);color:var(--soft);border:1px solid rgba(217,141,167,.4);box-shadow:none}
 @keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .hidden{display:none!important}
 .footer{margin-top:28px;text-align:center;color:#b58d9e;font:12px Arial,sans-serif}
@@ -70,7 +72,10 @@ button:focus-visible,.choice:focus-visible{outline:2px solid white;outline-offse
   <section id="answerNote" class="note-card hidden" aria-live="polite">
     <div class="eyebrow">Sana küçük bir notum var</div>
     <p id="noteText"></p>
-    <div class="center"><button id="next" type="button">Devam et ♡</button></div>
+    <div class="nav-actions">
+      <button id="prev" class="ghost-btn" type="button">← Önceki soru</button>
+      <button id="next" type="button">Devam et ♡</button>
+    </div>
   </section>
 </section>
 
@@ -129,7 +134,7 @@ const questions = [
  choices:[
  ["Buluştuk ve beraber işlerimizi halledip yola çıktık..","Giderken o kadar çok mutluydum ki seninle beraber baş başa vakit geçirmenin, beraber yemek yapıp beraber uyumanın heyecanı vardı üzerimde."],
  ["Beraber alışveriş yaptık.","Belki de anlamsız gelebilir ama alışveriş yaparken sanki evimize alışveriş yapıyor gibi hissettim ve bir çocuk gibi heyecanlanmıştım."],
- ["Beraber yaptığımız yemek..","Beraber yemek yapmak bile o kadar ama o kadar güzel ve keyifli bir andı ki, bulaşık yıkıyorum, sen oturuyorsun ve video çekiyorsun, ilerisi için konuşuyorsun ve beni daha çok heyecanlandırıyordu. Bir ara “İnşallah ileride kocam gelecek, yemek hazırlarım.” diyorsun.. Ah sevgilim benimmm.."],
+ ["Beraber yaptığımız yemek..","Beraber yemek yapmak bile o kadar ama o kadar güzel ve keyifli bir anıydı ki, bulaşık yıkıyorum, sen oturuyorsun ve video çekiyorsun, ilerisi için konuşuyorsun ve beni daha çok heyecanlandırıyordu. Bir ara “İnşallah ileride kocam gelecek, yemek hazırlarım.” diyorsun.. Ah sevgilim benimmm.."],
  ["Tüm gün..","Her anı, her saniyesi ayrı ayrı kıymetli ve değerliydi benim için; ikimizin de çok keyif aldığı ve asla dönmek istemediğimiz bir gündü. Gitmeden önce beraber sarılarak oturduk ve aşk yaşadık, güldük eğlendik. O günü asla ama asla unutmayacağım ve o gün özellikle yılbaşı için hevesim kat kat artmıştı ve bir an önce planı ayarlayıp seninle yılbaşına girmek istiyordum. Ama şimdi sen yoksun sevgilim.."]
 ]
 }
@@ -148,6 +153,7 @@ Bu sayfayı hazırlarken o kadar çok ağladım ki; her şeyimizi, seni o kadar 
 Görüşmek üzere, bu sürede kendine çok iyi bak, dikkat et.. İyi ki varsın, seni seviyorum aşkım..❤️`;
 
 let current = 0;
+const selectedByQuestion = {};
 const welcome = document.getElementById('welcome');
 const quiz = document.getElementById('quiz');
 const final = document.getElementById('final');
@@ -155,51 +161,80 @@ const title = document.getElementById('questionTitle');
 const choices = document.getElementById('choices');
 const answerNote = document.getElementById('answerNote');
 const noteText = document.getElementById('noteText');
+const prev = document.getElementById('prev');
 const next = document.getElementById('next');
 const song = document.getElementById('song');
 const musicToggle = document.getElementById('musicToggle');
 
 function renderQuestion(){
-  const q=questions[current];
-  document.getElementById('progress').textContent=`${current+1} / ${questions.length}`;
-  title.textContent=q.title;
-  choices.innerHTML='';
-  answerNote.classList.add('hidden');
-  next.textContent='Devam et ♡';
-  q.choices.forEach((item,i)=>{
-    const btn=document.createElement('button');
-    btn.type='button'; btn.className='choice';
-    const letter=document.createElement('b'); letter.textContent=String.fromCharCode(65+i)+')';
-    btn.appendChild(letter); btn.appendChild(document.createTextNode(item[0]));
-    btn.addEventListener('click',()=>{
-      [...choices.querySelectorAll('button')].forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
-      noteText.textContent=item[1];
+  const q = questions[current];
+  const savedIndex = selectedByQuestion[current];
+  document.getElementById('progress').textContent = `${current + 1} / ${questions.length}`;
+  title.textContent = q.title;
+  choices.innerHTML = '';
+
+  if (typeof savedIndex === 'number') {
+    noteText.textContent = q.choices[savedIndex][1];
+    answerNote.classList.remove('hidden');
+  } else {
+    answerNote.classList.add('hidden');
+  }
+
+  prev.classList.toggle('hidden', current === 0);
+
+  q.choices.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice' + (savedIndex === i ? ' selected' : '');
+    const letter = document.createElement('b');
+    letter.textContent = String.fromCharCode(65 + i) + ')';
+    btn.appendChild(letter);
+    btn.appendChild(document.createTextNode(item[0]));
+    btn.addEventListener('click', () => {
+      selectedByQuestion[current] = i;
+      [...choices.querySelectorAll('button')].forEach((b, idx) => {
+        b.classList.toggle('selected', idx === i);
+      });
+      noteText.textContent = item[1];
       answerNote.classList.remove('hidden');
-      answerNote.scrollIntoView({behavior:'smooth',block:'center'});
+      answerNote.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     choices.appendChild(btn);
   });
 }
-document.getElementById('start').addEventListener('click',async()=>{
-  try{await song.play();}catch(e){}
+
+document.getElementById('start').addEventListener('click', async () => {
+  try { await song.play(); } catch (e) {}
   musicToggle.classList.remove('hidden');
-  welcome.classList.add('hidden'); quiz.classList.remove('hidden');
+  welcome.classList.add('hidden');
+  quiz.classList.remove('hidden');
   renderQuestion();
 });
-musicToggle.addEventListener('click',()=>{
-  if(song.paused){song.play();musicToggle.textContent='♫ Müziği durdur';}
-  else{song.pause();musicToggle.textContent='♫ Müziği başlat';}
+
+musicToggle.addEventListener('click', () => {
+  if (song.paused) { song.play(); musicToggle.textContent = '♫ Müziği durdur'; }
+  else { song.pause(); musicToggle.textContent = '♫ Müziği başlat'; }
 });
-next.addEventListener('click',()=>{
+
+prev.addEventListener('click', () => {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+next.addEventListener('click', () => {
   current++;
-  if(current<questions.length){renderQuestion();window.scrollTo({top:0,behavior:'smooth'});}
-  else{
-    quiz.classList.add('hidden');final.classList.remove('hidden');
-    document.getElementById('finalText').textContent=finalNote;
+  if (current < questions.length) {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    quiz.classList.add('hidden');
+    final.classList.remove('hidden');
+    document.getElementById('finalText').textContent = finalNote;
     document.getElementById('footer').classList.add('hidden');
-    window.scrollTo({top:0,behavior:'smooth'});
-    // Audio element stays alive and looping; it is never reset between screens.
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 });
 </script>
