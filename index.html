@@ -30,6 +30,7 @@ button:focus-visible,.choice:focus-visible{outline:2px solid white;outline-offse
 .choices{display:grid;gap:12px}
 .choice{width:100%;text-align:left;border:1px solid rgba(217,141,167,.32);background:rgba(255,255,255,.045);color:var(--soft);padding:17px 18px;border-radius:16px;line-height:1.55;box-shadow:none}
 .choice:hover{background:rgba(217,141,167,.13);border-color:var(--rose)}
+.choice.selected{background:rgba(217,141,167,.22);border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,183,141,.35)}
 .choice b{color:var(--gold);margin-right:8px}
 .note-card{padding:clamp(24px,5vw,42px);margin-top:20px;border-color:rgba(216,183,141,.5);animation:appear .65s ease}
 .note-card p{font-size:clamp(17px,4vw,21px);white-space:pre-wrap}
@@ -164,13 +165,15 @@ function renderQuestion(){
   title.textContent=q.title;
   choices.innerHTML='';
   answerNote.classList.add('hidden');
+  next.textContent='Devam et ♡';
   q.choices.forEach((item,i)=>{
     const btn=document.createElement('button');
     btn.type='button'; btn.className='choice';
     const letter=document.createElement('b'); letter.textContent=String.fromCharCode(65+i)+')';
     btn.appendChild(letter); btn.appendChild(document.createTextNode(item[0]));
     btn.addEventListener('click',()=>{
-      [...choices.querySelectorAll('button')].forEach(b=>b.disabled=true);
+      [...choices.querySelectorAll('button')].forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
       noteText.textContent=item[1];
       answerNote.classList.remove('hidden');
       answerNote.scrollIntoView({behavior:'smooth',block:'center'});
