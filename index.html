@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170b12">
+<title>Tuba'ma — Bizim Hikâyemiz</title>
+<style>
+:root{--bg:#12090f;--panel:rgba(43,17,31,.82);--rose:#d98da7;--soft:#f6dfe8;--muted:#c9aab7;--gold:#d8b78d}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--soft);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 50% 0%,#512238 0%,#24101c 42%,#10080e 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:37px 37px}
+.wrap{width:min(760px,92vw);margin:0 auto;padding:42px 0 60px;position:relative}
+.center{text-align:center}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font:11px Arial,sans-serif}
+h1{font-size:clamp(34px,8vw,58px);line-height:1.08;font-weight:normal;margin:18px 0;color:#fff0f5}
+h2{font-size:clamp(25px,6vw,36px);font-weight:normal;line-height:1.25;margin:12px 0 26px}
+p{line-height:1.75}
+.intro,.question-card,.note-card,.final-card{background:var(--panel);border:1px solid rgba(217,141,167,.27);box-shadow:0 18px 60px rgba(0,0,0,.32);backdrop-filter:blur(10px);border-radius:24px}
+.intro{padding:clamp(26px,6vw,54px);margin-top:10vh}
+.heart{font-size:32px;color:var(--rose);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.16);text-shadow:0 0 24px #e98baa}}
+button{font:16px Georgia,serif;color:#220f19;background:linear-gradient(135deg,#f2c5d5,#d98da7);border:0;border-radius:999px;padding:15px 27px;cursor:pointer;box-shadow:0 8px 28px rgba(217,141,167,.2);transition:.2s}
+button:hover{transform:translateY(-2px)}
+button:focus-visible,.choice:focus-visible{outline:2px solid white;outline-offset:4px}
+.small{font:12px Arial,sans-serif;color:var(--muted);line-height:1.6}
+.question-card{padding:clamp(22px,5vw,40px);margin-top:22px}
+.progress{font:12px Arial,sans-serif;color:var(--gold);letter-spacing:.12em}
+.choices{display:grid;gap:12px}
+.choice{width:100%;text-align:left;border:1px solid rgba(217,141,167,.32);background:rgba(255,255,255,.045);color:var(--soft);padding:17px 18px;border-radius:16px;line-height:1.55;box-shadow:none}
+.choice:hover{background:rgba(217,141,167,.13);border-color:var(--rose)}
+.choice b{color:var(--gold);margin-right:8px}
+.note-card{padding:clamp(24px,5vw,42px);margin-top:20px;border-color:rgba(216,183,141,.5);animation:appear .65s ease}
+.note-card p{font-size:clamp(17px,4vw,21px);white-space:pre-wrap}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+.footer{margin-top:28px;text-align:center;color:#b58d9e;font:12px Arial,sans-serif}
+.music{position:fixed;right:14px;bottom:14px;z-index:5;background:rgba(38,14,27,.92);border:1px solid rgba(217,141,167,.4);color:#f7dce7;border-radius:30px;padding:10px 14px;font:12px Arial,sans-serif}
+.final-card{padding:clamp(25px,6vw,58px);margin-top:7vh;border-color:rgba(216,183,141,.55)}
+.final-card h1{font-size:clamp(32px,7vw,52px)}
+.final-note{font-size:clamp(17px,3.8vw,21px);line-height:1.9;text-align:left;white-space:pre-wrap;color:#ffedf3}
+.final-heart{font-size:30px;margin-top:24px;color:var(--rose)}
+</style>
+</head>
+<body>
+<audio id="song" src="dilerim-ki.mp3" loop preload="auto"></audio>
+<button id="musicToggle" class="music hidden" type="button">♫ Müziği durdur</button>
+
+<main class="wrap">
+<section id="welcome" class="intro center">
+  <div class="heart">♡</div>
+  <div class="eyebrow">Sadece sana, Tuba'm</div>
+  <h1>Bizim hikâyemiz...</h1>
+  <p style="font-size:19px">Birlikte yaşadığımız güzel anılara küçük bir yolculuğa çıkmaya hazır mısın?</p>
+  <p class="small">Şarkımızı başlatmak için aşağıya dokun. Müzik yolculuk boyunca, son sayfada da çalmaya devam edecek.</p>
+  <button id="start" type="button">Yolculuğa başlayalım ♡</button>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="center" style="padding-top:30px">
+    <div class="eyebrow">Bizden geriye kalan güzel anılar</div>
+    <div class="progress" id="progress">1 / 5</div>
+  </div>
+  <div class="question-card">
+    <h2 id="questionTitle"></h2>
+    <div class="choices" id="choices"></div>
+  </div>
+  <section id="answerNote" class="note-card hidden" aria-live="polite">
+    <div class="eyebrow">Sana küçük bir notum var</div>
+    <p id="noteText"></p>
+    <div class="center"><button id="next" type="button">Devam et ♡</button></div>
+  </section>
+</section>
+
+<section id="final" class="hidden">
+  <div class="final-card center">
+    <div class="heart">♡</div>
+    <div class="eyebrow">Son bir not...</div>
+    <h1>Güzel sevgilim, Tuba’m..</h1>
+    <div class="final-note" id="finalText"></div>
+    <div class="final-heart">Seni seviyorum. ❤️</div>
+  </div>
+</section>
+<div class="footer" id="footer">Her anımızın bende ayrı bir yeri var. ♡</div>
+</main>
+
+<script>
+const questions = [
+{
+ title:"İlk sevgili olduğumuz zamanı hatırlıyor musun?",
+ choices:[
+ ["Colombia'ya oturduk ve beraber sonu kesilmeyecek legomuzu yaptık.","Hayatımda ne kadar hediye alırsam alayım legomuzun yeri benim için ayrı olacak çünkü ilk yaptığımız lego ve sevgililiğimizin ilk günüydü.. iyi ki varsın"],
+ ["Kalktık ve sahilde kol kola, el ele tüm sahili turladık.","Hava ne kadar soğuk olursa olsun, yine de biz o gün kol kola tüm sahili turlayacaktık. Tam Colombia'nın karşısında sahil tarafında ilk defa diyebileceğim bir an oldu ve birbirimizi öpüp sıkıca sarıldık. İlk defa orada anladım ki sen benim için ömrümün sonuna dek sevebileceğim ve asla vazgeçmeyeceğim insansın."],
+ ["Beraber video ve fotoğraf çektikten sonra prensesimize atladık ve beraber döndük.","O gün prensesimizle dönerken el ele tutuşup beraber bağırarak şarkı söylüyorduk ve her zamanki gibi gözlerinin içine bakıyordum ve büyüleniyordum."],
+ ["En sonunda sizin evin oraya geldik ve arka otoparkın en başına, binaya bakacak şekilde prensesimizi park ettik.","Arabadayken ilişkimiz için ilk ciddi konuşmamızı yaptık ve bana dönüp “Ee hadi bekliyorum.” dedin. Ben şaşırdım kaldım, afalladım. Sonra “Benimle çıkar mısın?” dedim; ardından ilk seferinde hayır dedin ve “Şaka şaka, evet.” dedin.. O gün benim en mutlu günümde o kadar sıkı sarıldım ki sana, şimdi bunları yazarken bile ağlayabiliyorum. En değerli günümsün. Saat 00:30'du."]
+]
+},
+{
+ title:"Özür dilerim ama bu soru beni gerçekten ağlattı. 7 Ocak 2025'te akşam Kerpe'ye gittiğimiz günü hatırlıyor musun? En güzel date'lerimizden birisi..",
+ choices:[
+ ["İlk defa belki şakasına belki de ciddi bir şekilde evlilik teklifi hakkında konuştuğumuz gündü.","Kapadokya gibi bir yerde gün batımına karşı güzel ve şık bir yüzükle birlikte evlilik teklifi.."],
+ ["Babaannemlere gittiğimiz ilk gündü.","Babaannemlerle tanıştığın ilk gündü ve pide, lokum yediğimiz ilk gündü. Babaannemin ve dedemin tepkilerine çok gülmüştük."],
+ ["Sahilde kimse yokken koşu yarışı yapmıştık.","Sahilde beraber yürüyüp, beraber koştuğumuz bir andı ve sonunda seni kucağıma alıp döndürdüm ve sımsıkı sarıldım sana. O gün tekrardan anlamıştım ki sen benim için her şeyimdin, en değerlimdin ve hâlâ öylesin.."],
+ ["Uzun uzun doyasıya sohbet ettiğimiz bir gündü.","Çok mutlu olduğunu ve hep böyle yerlere gelmek istediğini söylemiştin.. Uzun uzun sohbet ettik ve çektiğimiz videonun sonunda doya doya, boyunlarımızın kokusunu içimize çekecek kadar sarılıp birbirimizi öpmüştük. Gerçekten çok özledim seni, masum kavga etmeden geçirdiğimiz zamanları çoook ama çok özledim."]
+]
+},
+{
+ title:"6 Şubat 2025.. Hayatımda çok sevdiğim güzel sevgilim korkmadan ameliyata girdi..",
+ choices:[
+ ["Hiçbir zaman hastaneden ayrılmadım, her bulduğum fırsatta hastanedeydim ve her bulduğum fırsatta senin yanına çıktım.","Benim için çok önemli bir gündü, çok korkmuştum başına bir şey gelmesinden dolayı.."],
+ ["Hemşirelere girerken Muzo'yu da alabileceğini sormuştun..","En çok ağladığım anlardan birisiydi bunu öğrendiğimde. Hiçbir zaman Muzo'yu yanından ayırmadın ve parfümümü sıkmıştım. İyi ki ama iyi ki varsın sevgilim."],
+ ["Ameliyata girdin ve uzun süre çıkmadın..","Çok korkmuştum; hastanenin içinde turluyorum, birisine ulaşmaya çalışıyorum. “Neden çıkmadı hâlâ, nerede, niye çıkmadı?” diye isyan ediyordum. Sonrasında çıktığını öğrendim ve oturup ağlamıştım."],
+ ["Gece saat 02:30'a kadar yanında uzanmıştım.","Gerçekten kendimi hem kötü hem iyi hissetmiştim. Ertesi gün ameliyata girecektin ve ablan aşağıya inince yanına geldim, sana uzun uzun sarılarak yanında uzandım. Sen fark etmedin belki de ama içimden o kadar çok ağladım ki.. Ayaklarım gitmedi, tüm gece yanında kalmak istedim. Çok özür dilerim, seni çok seviyorum.."]
+]
+},
+{
+ title:"Herkes 14 Şubat'a, biz 15 Şubat'a..",
+ choices:[
+ ["O gün sabahı öyle bir heyecanla kalkmıştım ki..","O gün kalkıp berbere gittim, prensesimizi yıkadım ve dönerken hazırlattığım çiçeği teslim alıp hazırlanıp yanına gelmiştim ve heyecanla bekliyordum.."],
+ ["Seni o siyah elbisenle ilk gördüğüm an..","Öyle bir büyülenmiştim ki ağzım açık bir şekilde gelmeni bekledim, her zamanki gibi o kadar güzeldin ki sevgilim, tarifi yok bunun."],
+ ["Hediyeleştiğimiz an..","Sana ilk aldığım yüzüktü o zaman. Annen kızmasın diye nişan yüzüklerine benzemeyen yüzük seçmiştim ve verirken, parmağına takarken çok mutluydum.. Ama şimdi o yüzük yok sevgilim, canın sağ olsun. Sen hediyeni verirken arkamı dönmemi söylemiştin. Özellikle kendi ellerinle hazırladığın çiçeği gördüğünde dayanamamıştım, ağlamıştım; kendime kızdım, neden kendi ellerimle bir şey hazırlamadım diye.. Şu zamana kadar aldığın tüm hediyeler, aldığın rafta duruyor ve asla kaldırmayacağım sevgilim."],
+ ["Başiskele'de otelin restoranında beraber güzel bir yemek yedik.","Öyle güzel bir akşam yemeğiydi ki hiç bitmesin istedim o gün. Sevgili olalı 2 ay olmuştu ama seninle öyle güzel bir akşam yemeği yemek çok güzeldi."]
+]
+},
+{
+ title:"Beraber gittiğimiz ilk bungalov günü..",
+ choices:[
+ ["Buluştuk ve beraber işlerimizi halledip yola çıktık..","Giderken o kadar çok mutluydum ki seninle beraber baş başa vakit geçirmenin, beraber yemek yapıp beraber uyumanın heyecanı vardı üzerimde."],
+ ["Beraber alışveriş yaptık.","Belki de anlamsız gelebilir ama alışveriş yaparken sanki evimize alışveriş yapıyor gibi hissettim ve bir çocuk gibi heyecanlanmıştım."],
+ ["Beraber yaptığımız yemek..","Beraber yemek yapmak bile o kadar ama o kadar güzel ve keyifli bir andı ki, bulaşık yıkıyorum, sen oturuyorsun ve video çekiyorsun, ilerisi için konuşuyorsun ve beni daha çok heyecanlandırıyordu. Bir ara “İnşallah ileride kocam gelecek, yemek hazırlarım.” diyorsun.. Ah sevgilim benimmm.."],
+ ["Tüm gün..","Her anı, her saniyesi ayrı ayrı kıymetli ve değerliydi benim için; ikimizin de çok keyif aldığı ve asla dönmek istemediğimiz bir gündü. Gitmeden önce beraber sarılarak oturduk ve aşk yaşadık, güldük eğlendik. O günü asla ama asla unutmayacağım ve o gün özellikle yılbaşı için hevesim kat kat artmıştı ve bir an önce planı ayarlayıp seninle yılbaşına girmek istiyordum. Ama şimdi sen yoksun sevgilim.."]
+]
+}
+];
+
+const finalNote = `Güzel sevgilim, Tuba’m..
+
+Sen benim için o kadar çok değerlisin ki bunu sana hiçbir zaman anlatamam. Çok üzgünüm son zamanda tekrardan ve tekrarlayan bir olayla karşılaştık ve üzerimizdeki gerginlikle birlikte birbirimize başında da yanlış tepkiler verdik. Bu olay gittikçe büyüdü ve birbirimize hiç hak etmeyeceğimiz ve aslında öyle olmayan şeyler söyledik. Ben o kadar çok pişmanım ki tartışmalarımızda hiç sakin kalamadık. Ben bir adım daha atmak için can atıyorum, kimse sinirli anında kendini kontrol edemez o yüzden konuştuklarımızın dışında hareket ettik. Aslında en başında sen sinirlendiğin anda ben gitsem, gelmesem hiç terslemeyeceksin beni veya yükselmeyecek durum. Aslında ben bunu yaparsam sen de konuştuğun gibi davranabileceksin, benim hatam sevgilim, senden çok özür dilerim.
+
+Şimdi karşına çıkmayacağım ve sana ulaşmayacağım ama beni unutmandan o kadar çok korkuyorum ki, içim içimi yiyor. Ben kendimi bu konuda konuştuklarımız gibi düzelttim, yanlış zamanda oldu ama düzelttim. Nolursun bana geri gel sevgilim, beraber şu uzun süredir yaşanan duruma bir son verip eskisi gibi hiç kavga etmediğimiz, Allah korusun kavga etmeyi özlediğimiz zamanlara dönelim. Bu sefer gerçekten kendime bir söz veriyorum; tartışma anlarında direkt gideceğim, olayı hep ben büyütmüşüm aslında.
+
+Sana söylemek istediğim o kadar şey var ki yazamıyorum, gözyaşlarım durmuyor. Evet Tuba, sen benim her şeyimsin, gerçekten her şeyimsin. Seni çok seviyorum. En yakın zamanda, tekrardan, istediğin zamanda her şeyin düzeldiğini sana bu sefer çok içten bir şekilde göstereceğim. Artık bu duruma son vermemiz gerekiyor, yeterince uzadı bu durum ama bunu ayrı kalarak değil, beraberken çözdüğümüzü göstereceğim.
+
+Bu sayfayı hazırlarken o kadar çok ağladım ki; her şeyimizi, seni o kadar özledim ki. Bir gün tekrardan sana sımsıkı sarılıp göğsüme kafanı yaslayacağım ve hiçbir zaman bu duruma sokmayacağım bizi. Hak ettiğin gibi bir ilişki yaşayacağız sevgilim.
+
+Görüşmek üzere, bu sürede kendine çok iyi bak, dikkat et.. İyi ki varsın, seni seviyorum aşkım..❤️`;
+
+let current = 0;
+const welcome = document.getElementById('welcome');
+const quiz = document.getElementById('quiz');
+const final = document.getElementById('final');
+const title = document.getElementById('questionTitle');
+const choices = document.getElementById('choices');
+const answerNote = document.getElementById('answerNote');
+const noteText = document.getElementById('noteText');
+const next = document.getElementById('next');
+const song = document.getElementById('song');
+const musicToggle = document.getElementById('musicToggle');
+
+function renderQuestion(){
+  const q=questions[current];
+  document.getElementById('progress').textContent=`${current+1} / ${questions.length}`;
+  title.textContent=q.title;
+  choices.innerHTML='';
+  answerNote.classList.add('hidden');
+  q.choices.forEach((item,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='choice';
+    const letter=document.createElement('b'); letter.textContent=String.fromCharCode(65+i)+')';
+    btn.appendChild(letter); btn.appendChild(document.createTextNode(item[0]));
+    btn.addEventListener('click',()=>{
+      [...choices.querySelectorAll('button')].forEach(b=>b.disabled=true);
+      noteText.textContent=item[1];
+      answerNote.classList.remove('hidden');
+      answerNote.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    choices.appendChild(btn);
+  });
+}
+document.getElementById('start').addEventListener('click',async()=>{
+  try{await song.play();}catch(e){}
+  musicToggle.classList.remove('hidden');
+  welcome.classList.add('hidden'); quiz.classList.remove('hidden');
+  renderQuestion();
+});
+musicToggle.addEventListener('click',()=>{
+  if(song.paused){song.play();musicToggle.textContent='♫ Müziği durdur';}
+  else{song.pause();musicToggle.textContent='♫ Müziği başlat';}
+});
+next.addEventListener('click',()=>{
+  current++;
+  if(current<questions.length){renderQuestion();window.scrollTo({top:0,behavior:'smooth'});}
+  else{
+    quiz.classList.add('hidden');final.classList.remove('hidden');
+    document.getElementById('finalText').textContent=finalNote;
+    document.getElementById('footer').classList.add('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+    // Audio element stays alive and looping; it is never reset between screens.
+  }
+});
+</script>
+</body>
+</html>
